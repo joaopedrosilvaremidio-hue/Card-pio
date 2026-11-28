@@ -99,9 +99,32 @@
       {id:'f4',name:'Sanduíche natural',category:'Lanche',description:'Uma opção prática.'},
       {id:'f5',name:'Sopa de legumes',category:'Jantar',description:'Leve e fácil de preparar.'}
     ];
-    let foods=read('cardapio_foods',starterFoods), plans=read('cardapio_plans',[]), activeCategory='Todos', activeTab='week';
+    let foods=starterFoods, plans=[], activeCategory='Todos', activeTab='week';
+    const clientId=getClientId();
+    function getClientId(){let id=localStorage.getItem('cardapio_client_id');if(!id){id=crypto.randomUUID();localStorage.setItem('cardapio_client_id',id)}return id;}
     function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:fallback}catch{return fallback}}
-    function save(){localStorage.setItem('cardapio_foods',JSON.stringify(foods));localStorage.setItem('cardapio_plans',JSON.stringify(plans))}
+    function save(){
+      localStorage.setItem('cardapio_foods',JSON.stringify(foods));
+      localStorage.setItem('cardapio_plans',JSON.stringify(plans));
+      fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId,foods,plans})}).catch(()=>{});
+    }
+    async function loadState(){
+      try{
+        const response=await fetch('/api/state?clientId='+encodeURIComponent(clientId));
+        if(!response.ok)throw new Error('Não foi possível carregar os dados');
+        const data=await response.json();
+        if(data.exists){foods=data.foods;plans=data.plans;}
+        else{
+          foods=read('cardapio_foods',starterFoods);
+          plans=read('cardapio_plans',[]);
+          await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId,foods,plans})});
+        }
+      }catch(error){
+        foods=read('cardapio_foods',starterFoods);
+        plans=read('cardapio_plans',[]);
+      }
+      renderWeek();renderFoods();
+    }
     const $=id=>document.getElementById(id);
     function switchTab(tab){activeTab=tab;$('weekView').hidden=tab!=='week';$('foodsView').hidden=tab!=='foods';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='foods')renderFoods()}
     document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
@@ -124,7 +147,7 @@
     document.addEventListener('click',e=>{const t=e.target;if(t.dataset.close)hide(t.dataset.close);if(t.dataset.category){activeCategory=t.dataset.category;renderFoods()}if(t.dataset.editFood)openFood(t.dataset.editFood);if(t.dataset.deleteFood){const id=t.dataset.deleteFood;if(confirm('Excluir este alimento?')){foods=foods.filter(f=>f.id!==id);plans=plans.filter(p=>!p.foodId||p.foodId!==id);save();renderFoods();renderWeek()}}if(t.dataset.planDay!==undefined)openPlan(Number(t.dataset.planDay));if(t.dataset.removePlan){plans=plans.filter(p=>p.id!==t.dataset.removePlan);save();renderWeek()}});
     $('search').addEventListener('input',renderFoods);
     document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)hide(o.id)}));
-    renderWeek();renderFoods();
+    renderWeek();renderFoods();loadState();
   </script>
 </body>
 </html>
