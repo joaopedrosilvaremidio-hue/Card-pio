@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>Cardápio — Organize suas refeições</title>
+  <style>
+    :root{--bg:#101010;--panel:#191919;--panel2:#202020;--line:#303030;--text:#f5f5f5;--muted:#a3a3a3;--red:#e32932;--red2:#bd1f28}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    button,input,select{font:inherit}button{cursor:pointer}
+    .shell{max-width:1100px;margin:auto;padding:28px 22px 60px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:var(--red);display:grid;place-items:center;font-size:22px;font-weight:900}
+    h1{font-size:22px;line-height:1.1;margin:0;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+    .top-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 15px;border-radius:10px;font-weight:650}
+    .btn.primary{background:var(--red);border-color:var(--red);color:white}.btn.primary:hover{background:var(--red2)}
+    .btn:hover{filter:brightness(1.12)}.btn.small{padding:7px 10px;font-size:13px}
+    .tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:22px}
+    .tab{background:none;border:0;color:var(--muted);padding:11px 15px;border-bottom:2px solid transparent;font-weight:650}
+    .tab.active{color:white;border-color:var(--red)}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 18px}
+    h2{font-size:20px;margin:0;letter-spacing:-.3px}.hint{color:var(--muted);font-size:13px;margin-top:4px}
+    .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+    .day{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;min-height:190px}
+    .day.today{border-color:var(--red);box-shadow:inset 0 2px 0 var(--red)}
+    .day-name{font-weight:750;font-size:13px;margin-bottom:12px}.meal{padding:9px;background:var(--panel2);border-radius:9px;margin:8px 0}
+    .meal-type{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#ff7379;font-weight:800}
+    .meal-name{font-weight:650;font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+    .meal-note{color:var(--muted);font-size:11px;margin-top:2px}
+    .empty{color:#777;font-size:12px;padding:8px 0}
+    .day-add{width:100%;border:1px dashed #454545;color:#aaa;background:none;border-radius:8px;padding:7px;font-size:12px;margin-top:7px}
+    .day-add:hover{border-color:var(--red);color:white}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.search{flex:1;min-width:190px}
+    input,select{background:#111;border:1px solid var(--line);color:white;border-radius:9px;padding:11px 12px;width:100%;outline:none}
+    input:focus,select:focus{border-color:var(--red)}
+    .filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}.chip{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--panel);color:var(--muted);font-size:12px}.chip.active{background:#351619;border-color:var(--red);color:white}
+    .food-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .food{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;justify-content:space-between;gap:12px;align-items:start}
+    .food h3{font-size:15px;margin:0 0 5px}.food p{font-size:12px;color:var(--muted);margin:0}
+    .food-actions{display:flex;gap:6px}.icon-btn{background:var(--panel2);border:1px solid var(--line);color:#ddd;border-radius:7px;padding:6px 8px;font-size:12px}
+    .empty-state{grid-column:1/-1;text-align:center;background:var(--panel);border:1px dashed #444;border-radius:12px;padding:35px 16px;color:var(--muted)}
+    .overlay{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.overlay.show{display:flex}
+    .modal{width:min(100%,440px);background:#1a1a1a;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 70px #0009}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal h2{font-size:18px}
+    .close{background:none;border:0;color:#aaa;font-size:23px}.field{margin:13px 0}.field label{display:block;font-size:12px;color:#ccc;margin-bottom:6px;font-weight:650}
+    .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+    .notice{font-size:12px;color:var(--muted);margin-top:24px;text-align:center}
+    @media(max-width:850px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}.food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.shell{padding:20px 14px 40px}header{align-items:flex-start}.top-actions .btn{padding:9px 11px;font-size:12px}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.food-grid{grid-template-columns:1fr}.day{min-height:160px}.section-head{align-items:start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="logo">C</div><div><h1>Cardápio</h1><div class="sub">Organize suas refeições da semana</div></div></div>
+      <div class="top-actions"><button class="btn" id="quickAdd">＋ Novo alimento</button><button class="btn primary" id="quickPlan">＋ Planejar refeição</button></div>
+    </header>
+    <nav class="tabs" aria-label="Navegação">
+      <button class="tab active" data-tab="week">Meu cardápio</button>
+      <button class="tab" data-tab="foods">Alimentos</button>
+    </nav>
+    <section id="weekView">
+      <div class="section-head"><div><h2>Cardápio da semana</h2><div class="hint">Planeje o que você vai comer em cada dia.</div></div></div>
+      <div class="week" id="weekGrid"></div>
+    </section>
+    <section id="foodsView" hidden>
+      <div class="section-head"><div><h2>Meus alimentos</h2><div class="hint">Cadastre e organize suas opções de refeições.</div></div><button class="btn primary" id="addFood">＋ Cadastrar alimento</button></div>
+      <div class="toolbar"><input class="search" id="search" placeholder="Buscar alimento..." aria-label="Buscar alimento"></div>
+      <div class="filters" id="filters"></div>
+      <div class="food-grid" id="foodGrid"></div>
+    </section>
+    <p class="notice">Seus dados ficam salvos neste navegador.</p>
+  </main>
+  <div class="overlay" id="foodModal"><form class="modal" id="foodForm">
+    <div class="modal-head"><h2 id="foodModalTitle">Cadastrar alimento</h2><button type="button" class="close" data-close="foodModal" aria-label="Fechar">×</button></div>
+    <input type="hidden" id="foodId">
+    <div class="field"><label for="foodName">Nome</label><input id="foodName" required maxlength="70" placeholder="Ex.: Arroz com feijão"></div>
+    <div class="field"><label for="foodCategory">Categoria</label><select id="foodCategory"><option>Café da manhã</option><option>Almoço</option><option>Jantar</option><option>Lanche</option><option>Sobremesa</option><option>Outros</option></select></div>
+    <div class="field"><label for="foodDescription">Descrição (opcional)</label><input id="foodDescription" maxlength="120" placeholder="Uma observação sobre esse alimento"></div>
+    <div class="form-actions"><button type="button" class="btn" data-close="foodModal">Cancelar</button><button class="btn primary" type="submit">Salvar</button></div>
+  </form></div>
+  <div class="overlay" id="planModal"><form class="modal" id="planForm">
+    <div class="modal-head"><h2>Planejar refeição</h2><button type="button" class="close" data-close="planModal" aria-label="Fechar">×</button></div>
+    <div class="field"><label for="planDay">Dia da semana</label><select id="planDay"></select></div>
+    <div class="field"><label for="planType">Refeição</label><select id="planType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Sobremesa</option></select></div>
+    <div class="field"><label for="planFood">Alimento</label><select id="planFood" required></select></div>
+    <div class="field"><label for="planNote">Observação (opcional)</label><input id="planNote" maxlength="100" placeholder="Ex.: preparar na noite anterior"></div>
+    <div class="form-actions"><button type="button" class="btn" data-close="planModal">Cancelar</button><button class="btn primary" type="submit">Adicionar ao cardápio</button></div>
+  </form></div>
+  <script>
+    const days=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+    const categories=['Todos','Café da manhã','Almoço','Jantar','Lanche','Sobremesa','Outros'];
+    const starterFoods=[
+      {id:'f1',name:'Omelete',category:'Café da manhã',description:'Ovos preparados na frigideira.'},
+      {id:'f2',name:'Arroz com feijão',category:'Almoço',description:'Uma combinação do dia a dia.'},
+      {id:'f3',name:'Salada simples',category:'Almoço',description:'Folhas e vegetais frescos.'},
+      {id:'f4',name:'Sanduíche natural',category:'Lanche',description:'Uma opção prática.'},
+      {id:'f5',name:'Sopa de legumes',category:'Jantar',description:'Leve e fácil de preparar.'}
+    ];
+    let foods=read('cardapio_foods',starterFoods), plans=read('cardapio_plans',[]), activeCategory='Todos', activeTab='week';
+    function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:fallback}catch{return fallback}}
+    function save(){localStorage.setItem('cardapio_foods',JSON.stringify(foods));localStorage.setItem('cardapio_plans',JSON.stringify(plans))}
+    const $=id=>document.getElementById(id);
+    function switchTab(tab){activeTab=tab;$('weekView').hidden=tab!=='week';$('foodsView').hidden=tab!=='foods';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='foods')renderFoods()}
+    document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+    function renderWeek(){
+      $('weekGrid').innerHTML=days.map((day,i)=>{const entries=plans.filter(p=>p.day===i);return '<article class="day"><div class="day-name">'+day+'</div>'+(entries.length?entries.map(p=>'<div class="meal"><div class="meal-type">'+esc(p.type)+'</div><div class="meal-name">'+esc(p.name)+'</div>'+(p.note?'<div class="meal-note">'+esc(p.note)+'</div>':'')+'<button class="icon-btn" style="margin-top:7px" data-remove-plan="'+p.id+'">Remover</button></div>').join(''):'<div class="empty">Nenhuma refeição planejada.</div>')+'<button class="day-add" data-plan-day="'+i+'">＋ Adicionar refeição</button></article>'}).join('');
+    }
+    function renderFilters(){$('filters').innerHTML=categories.map(c=>'<button class="chip '+(c===activeCategory?'active':'')+'" data-category="'+c+'">'+c+'</button>').join('')}
+    function renderFoods(){
+      renderFilters();const q=$('search').value.trim().toLowerCase();const list=foods.filter(f=>(activeCategory==='Todos'||f.category===activeCategory)&&(f.name.toLowerCase().includes(q)||f.description.toLowerCase().includes(q)));
+      $('foodGrid').innerHTML=list.length?list.map(f=>'<article class="food"><div><h3>'+esc(f.name)+'</h3><p>'+esc(f.category)+(f.description?' · '+esc(f.description):'')+'</p></div><div class="food-actions"><button class="icon-btn" data-edit-food="'+f.id+'">Editar</button><button class="icon-btn" data-delete-food="'+f.id+'">Excluir</button></div></article>').join(''):'<div class="empty-state">Nenhum alimento encontrado.<br>Cadastre uma opção para começar.</div>';
+    }
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function openFood(id){const f=foods.find(x=>x.id===id);$('foodForm').reset();$('foodId').value=f?.id||'';$('foodName').value=f?.name||'';$('foodCategory').value=f?.category||'Café da manhã';$('foodDescription').value=f?.description||'';$('foodModalTitle').textContent=f?'Editar alimento':'Cadastrar alimento';show('foodModal')}
+    function openPlan(day=0){if(!foods.length){alert('Cadastre um alimento antes de planejar uma refeição.');switchTab('foods');return}$('planForm').reset();$('planDay').innerHTML=days.map((d,i)=>'<option value="'+i+'">'+d+'</option>').join('');$('planDay').value=day;$('planFood').innerHTML=foods.map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join('');show('planModal')}
+    function show(id){$(id).classList.add('show')}function hide(id){$(id).classList.remove('show')}
+    $('quickAdd').onclick=$('addFood').onclick=()=>openFood();
+    $('quickPlan').onclick=()=>openPlan();
+    $('foodForm').addEventListener('submit',e=>{e.preventDefault();const id=$('foodId').value;const item={id:id||'f'+Date.now(),name:$('foodName').value.trim(),category:$('foodCategory').value,description:$('foodDescription').value.trim()};if(!item.name)return;if(id)foods=foods.map(f=>f.id===id?item:f);else foods.push(item);save();hide('foodModal');renderFoods();renderWeek()});
+    $('planForm').addEventListener('submit',e=>{e.preventDefault();const f=foods.find(x=>x.id===$('planFood').value);if(!f)return;plans.push({id:'p'+Date.now(),day:Number($('planDay').value),type:$('planType').value,name:f.name,note:$('planNote').value.trim()});save();hide('planModal');renderWeek()});
+    document.addEventListener('click',e=>{const t=e.target;if(t.dataset.close)hide(t.dataset.close);if(t.dataset.category){activeCategory=t.dataset.category;renderFoods()}if(t.dataset.editFood)openFood(t.dataset.editFood);if(t.dataset.deleteFood){const id=t.dataset.deleteFood;if(confirm('Excluir este alimento?')){foods=foods.filter(f=>f.id!==id);plans=plans.filter(p=>!p.foodId||p.foodId!==id);save();renderFoods();renderWeek()}}if(t.dataset.planDay!==undefined)openPlan(Number(t.dataset.planDay));if(t.dataset.removePlan){plans=plans.filter(p=>p.id!==t.dataset.removePlan);save();renderWeek()}});
+    $('search').addEventListener('input',renderFoods);
+    document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)hide(o.id)}));
+    renderWeek();renderFoods();
+  </script>
+</body>
+</html>
