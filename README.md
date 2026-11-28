@@ -11,7 +11,7 @@ Mini sistema pessoal para organizar alimentos e planejar refeições durante a s
 
 ## Dados
 
-Os dados são armazenados no `localStorage` do navegador e ficam neste dispositivo/navegador. Não há conta, servidor ou sincronização entre dispositivos nesta versão.
+Os dados são salvos no banco PostgreSQL do Neon por meio de uma API na Vercel. Cada navegador recebe um identificador próprio, mantendo os dados separados entre usuários e permitindo recuperar as informações no mesmo navegador.
 
 ## Publicação
 
